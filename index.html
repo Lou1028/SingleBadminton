@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f5132">
+  <title>Sổ điểm cầu lông</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Nhập trận</h1>
+      <p id="today"></p>
+    </div>
+    <button id="account" type="button">Đăng nhập</button>
+  </header>
+
+  <main>
+    <p id="demo-note" hidden>Đang chạy thử: dữ liệu chỉ lưu trên máy này.</p>
+
+    <div class="segmented" role="group" aria-label="Kiểu trận">
+      <button type="button" data-mode="1">Đánh đơn</button>
+      <button type="button" data-mode="2">Đánh đôi</button>
+    </div>
+
+    <section class="court">
+      <div class="side a">
+        <h2>Đội A</h2>
+        <div id="team-a" class="slots"></div>
+        <input id="score-a" inputmode="numeric" autocomplete="off" placeholder="–" aria-label="Điểm đội A">
+      </div>
+      <div class="side b">
+        <h2>Đội B</h2>
+        <div id="team-b" class="slots"></div>
+        <input id="score-b" inputmode="numeric" autocomplete="off" placeholder="–" aria-label="Điểm đội B">
+      </div>
+    </section>
+
+    <h3>Chạm để chọn người</h3>
+    <div id="players"></div>
+
+    <h3>Ai thắng?</h3>
+    <div class="winners" id="winners">
+      <button type="button" class="a" data-winner="a">Đội A thắng</button>
+      <button type="button" class="b" data-winner="b">Đội B thắng</button>
+    </div>
+    <div id="loser-picker" hidden>
+      <h3>Điểm của đội thua</h3>
+      <div id="loser-grid"></div>
+    </div>
+
+    <h3>Trận hôm nay (<span id="match-count">0</span>)</h3>
+    <ul id="matches"></ul>
+  </main>
+
+  <footer>
+    <button id="save" type="button" disabled>Đang tải…</button>
+  </footer>
+
+  <div id="toast" role="status"></div>
+
+  <dialog id="login">
+    <form id="login-form">
+      <h2>Đăng nhập</h2>
+      <label>Email <input id="email" type="email" autocomplete="username" required></label>
+      <label>Mật khẩu <input id="password" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" role="alert"></p>
+      <button type="submit" class="primary">Đăng nhập</button>
+      <button type="button" id="login-cancel">Đóng</button>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
