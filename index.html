@@ -3,62 +3,180 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f5132">
-  <title>Sổ điểm cầu lông</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#0b5c46">
+  <meta name="description" content="Sổ điểm, xếp hạng, chi phí và video của nhóm cầu lông.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Sổ cầu lông</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b5c46'/><path d='M9 6h14l-4 14h-6z' fill='white'/><path d='M12.5 21h7a3.5 3.5 0 0 1-7 0z' fill='%23f2c14e'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Saira+Condensed:wght@600;700&display=swap">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Nhập trận</h1>
-      <p id="today"></p>
-    </div>
+  <header class="top">
+    <h1>Sổ cầu lông</h1>
     <button id="account" type="button">Đăng nhập</button>
   </header>
 
   <main>
-    <p id="demo-note" hidden>Đang chạy thử: dữ liệu chỉ lưu trên máy này.</p>
+    <p id="demo-note" class="alert soft" hidden>Đang chạy thử với dữ liệu mẫu, chỉ lưu trên máy này.</p>
+    <p id="upgrade-note" class="alert" hidden>Chi phí và video chưa lưu được: hãy chạy lại file supabase/schema.sql trong SQL Editor của Supabase.</p>
+    <p id="load-error" class="alert" hidden>Không tải được dữ liệu. Kiểm tra mạng. <button id="retry" type="button">Tải lại</button></p>
 
-    <div class="segmented" role="group" aria-label="Kiểu trận">
-      <button type="button" data-mode="1">Đánh đơn</button>
-      <button type="button" data-mode="2">Đánh đôi</button>
-    </div>
-
-    <section class="court">
-      <div class="side a">
-        <h2>Đội A</h2>
-        <div id="team-a" class="slots"></div>
-        <input id="score-a" inputmode="numeric" autocomplete="off" placeholder="–" aria-label="Điểm đội A">
+    <div id="view-dashboard">
+      <div class="filters">
+        <div class="segmented" role="group" aria-label="Khoảng thời gian">
+          <button type="button" data-period="all">Tất cả</button>
+          <button type="button" data-period="month">Tháng</button>
+          <button type="button" data-period="day">Buổi</button>
+        </div>
+        <div class="segmented" role="group" aria-label="Kiểu trận">
+          <button type="button" data-format="all">Chung</button>
+          <button type="button" data-format="single">Đơn</button>
+          <button type="button" data-format="double">Đôi</button>
+        </div>
+        <select id="period-value" aria-label="Chọn tháng hoặc buổi" hidden></select>
       </div>
-      <div class="side b">
-        <h2>Đội B</h2>
-        <div id="team-b" class="slots"></div>
-        <input id="score-b" inputmode="numeric" autocomplete="off" placeholder="–" aria-label="Điểm đội B">
+
+      <div id="court" class="court"></div>
+      <div id="bench" class="bench"></div>
+
+      <section>
+        <div class="head"><h2>Bảng xếp hạng</h2>
+          <div class="segmented small">
+            <button type="button" data-table="people">Cá nhân</button>
+            <button type="button" data-table="pairs">Đội</button>
+          </div>
+        </div>
+        <div id="ranking" class="card"></div>
+        <p id="ranking-note" class="note"></p>
+      </section>
+
+      <section>
+        <h2>Đối đầu</h2>
+        <div id="matrix" class="card"></div>
+        <p class="note">Đọc theo hàng ngang: thắng–thua của người bên trái trước người ở cột. Chạm vào ô để xem chi tiết.</p>
+      </section>
+
+      <section>
+        <h2>Hành trình Elo</h2>
+        <div id="journey" class="card"></div>
+        <p class="note">Ai cũng bắt đầu từ 1.000. Thắng đối thủ mạnh hơn được cộng nhiều hơn.</p>
+      </section>
+
+      <section>
+        <h2>Lịch sử trận</h2>
+        <div id="history"></div>
+        <button id="history-more" type="button" class="wide" hidden>Xem thêm buổi trước</button>
+      </section>
+
+      <button id="open-members" type="button" class="wide">Quản lý thành viên</button>
+    </div>
+
+    <div id="view-entry" hidden>
+      <div id="entry-title" class="alert soft" hidden>Đang sửa trận đã lưu. <button id="entry-cancel" type="button">Hủy sửa</button></div>
+      <div class="row">
+        <div class="segmented" role="group" aria-label="Kiểu trận">
+          <button type="button" data-mode="1">Đơn</button>
+          <button type="button" data-mode="2">Đôi</button>
+        </div>
+        <input id="entry-day" type="date" aria-label="Ngày thi đấu, bỏ trống là hôm nay">
       </div>
-    </section>
 
-    <h3>Chạm để chọn người</h3>
-    <div id="players"></div>
+      <div class="teams">
+        <div class="side a"><h2>Đội A</h2><div id="team-a" class="slots"></div>
+          <input id="score-a" inputmode="numeric" autocomplete="off" placeholder="–" aria-label="Điểm đội A"></div>
+        <div class="side b"><h2>Đội B</h2><div id="team-b" class="slots"></div>
+          <input id="score-b" inputmode="numeric" autocomplete="off" placeholder="–" aria-label="Điểm đội B"></div>
+      </div>
 
-    <h3>Ai thắng?</h3>
-    <div class="winners" id="winners">
-      <button type="button" class="a" data-winner="a">Đội A thắng</button>
-      <button type="button" class="b" data-winner="b">Đội B thắng</button>
+      <h3>Chạm để chọn người</h3>
+      <div id="players"></div>
+
+      <h3>Đánh tới bao nhiêu điểm?</h3>
+      <div class="targets"><div id="targets"></div>
+        <input id="target-other" inputmode="numeric" autocomplete="off" placeholder="Khác" aria-label="Điểm chạm khác"></div>
+
+      <h3>Ai thắng?</h3>
+      <div class="winners" id="winners">
+        <button type="button" class="a" data-winner="a">Đội A thắng</button>
+        <button type="button" class="b" data-winner="b">Đội B thắng</button>
+      </div>
+      <div id="loser-picker" hidden>
+        <h3>Đội thua được mấy điểm?</h3>
+        <div id="loser-grid"></div>
+        <p class="note">Tỉ số kéo dài như 24–22 thì gõ thẳng vào ô điểm.</p>
+      </div>
+
+      <h3 id="day-title"></h3>
+      <ul id="day-matches" class="matches"></ul>
+      <div class="savebar"><button id="save" type="button" class="primary">Lưu trận</button></div>
     </div>
-    <div id="loser-picker" hidden>
-      <h3>Điểm của đội thua</h3>
-      <div id="loser-grid"></div>
+
+    <div id="view-money" hidden>
+      <div class="fields">
+        <label>Ngày đánh <input id="money-day" type="date"></label>
+        <label>Tiền sân (đ) <input id="court_fee" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+        <label>Số quả cầu <input id="shuttle_count" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+        <label>Giá 1 quả (đ) <input id="shuttle_price" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+      </div>
+      <div class="total"><span>Tổng buổi này</span><b id="money-total">0đ</b></div>
+      <div class="segmented" role="group" aria-label="Cách chia">
+        <button type="button" data-split="equal">Chia đều</button>
+        <button type="button" data-split="matches">Theo số trận</button>
+      </div>
+      <p class="note">Chạm vào tên để bỏ người không phải góp.</p>
+      <div id="payers"></div>
+      <select id="add-payer" aria-label="Thêm người góp tiền"></select>
+      <p id="money-extra" class="note"></p>
+      <div class="row">
+        <button type="button" id="money-copy">Sao chép gửi Zalo</button>
+        <button type="button" id="money-save" class="primary">Lưu chi phí</button>
+      </div>
+      <section>
+        <div class="head"><h2>Lịch sử chi phí</h2><small id="money-sum"></small></div>
+        <div id="money-history"></div>
+      </section>
     </div>
 
-    <h3>Trận hôm nay (<span id="match-count">0</span>)</h3>
-    <ul id="matches"></ul>
+    <div id="view-video" hidden>
+      <div class="screen"><div id="player"></div><p id="video-status"></p></div>
+      <div id="video-now"></div>
+      <ul id="video-matches" class="matches"></ul>
+      <h2 id="video-list-title" hidden>Các buổi trước</h2>
+      <ul id="video-list"></ul>
+      <a id="playlist-link" class="wide button" target="_blank" rel="noopener">Mở playlist trên YouTube</a>
+      <section>
+        <h2>Gắn link theo ngày</h2>
+        <p class="note">Video trong playlist tự hiện ở đây. Chỉ cần gắn tay khi video nằm ngoài playlist hoặc tiêu đề không ghi ngày.</p>
+        <form id="video-form" class="fields">
+          <label>Ngày đánh <input id="video-day" type="date"></label>
+          <label>Link YouTube <input id="video-url" autocomplete="off" placeholder="youtu.be/…" required></label>
+          <button class="primary">Gắn video</button>
+        </form>
+        <ul id="video-linked"></ul>
+      </section>
+    </div>
   </main>
 
-  <footer>
-    <button id="save" type="button" disabled>Đang tải…</button>
-  </footer>
+  <nav aria-label="Chính">
+    <a href="#tong-quan"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18"/><path d="M4 12h16M12 3v6M12 15v6M4 9h16M4 15h16"/></svg>Tổng quan</a>
+    <a href="#nhap-diem"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>Nhập điểm</a>
+    <a href="#chi-phi"><svg viewBox="0 0 24 24"><path d="M7 4h10l-3 10h-4zM10 4l1 10M14 4l-1 10M9.500 16h5a2.500 2.500 0 0 1-5 0z"/></svg>Chi phí</a>
+    <a href="#video"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Video</a>
+  </nav>
 
-  <div id="toast" role="status"></div>
+  <dialog id="profile" class="sheet" aria-labelledby="profile-name"><div id="profile-body"></div></dialog>
+
+  <dialog id="members" class="sheet">
+    <div>
+      <div class="head"><h2>Thành viên</h2><button type="button" class="close" data-close aria-label="Đóng">×</button></div>
+      <div id="member-list"></div>
+      <form id="member-add"><input id="member-name" maxlength="30" placeholder="Tên người mới" aria-label="Tên người mới"><button class="primary">Thêm</button></form>
+      <p class="note">Ẩn một người thì các trận đã đánh vẫn giữ nguyên.</p>
+    </div>
+  </dialog>
 
   <dialog id="login">
     <form id="login-form">
@@ -67,13 +185,22 @@
       <label>Mật khẩu <input id="password" type="password" autocomplete="current-password" required></label>
       <p id="login-error" role="alert"></p>
       <button type="submit" class="primary">Đăng nhập</button>
-      <button type="button" id="login-cancel">Đóng</button>
+      <button type="button" data-close>Đóng</button>
     </form>
   </dialog>
+  <div id="toast" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script src="store.js"></script>
-  <script src="app.js"></script>
+  <script src="config.js?v=2"></script>
+  <script src="util.js?v=2"></script>
+  <script src="store.js?v=2"></script>
+  <script src="stats.js?v=2"></script>
+  <script src="charts.js?v=2"></script>
+  <script src="dashboard.js?v=2"></script>
+  <script src="profile.js?v=2"></script>
+  <script src="entry.js?v=2"></script>
+  <script src="money.js?v=2"></script>
+  <script src="videos.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
