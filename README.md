@@ -40,3 +40,4 @@ Key này được phép công khai vì quyền ghi do RLS kiểm soát.
 ## Cách nhập một trận
 Chọn Đơn/Đôi → chạm người (người đầu vào đội A, sau đó đội B) → chọn đội thắng →
 chạm điểm đội thua → **Lưu trận**. Tỉ số khác (ví dụ ván 15 điểm) thì gõ thẳng vào ô điểm.
+
