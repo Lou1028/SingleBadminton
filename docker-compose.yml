@@ -1,0 +1,43 @@
+name: badminton
+services:
+  app:
+    build: { context: ., dockerfile: vps/Dockerfile }
+    restart: unless-stopped
+    depends_on:
+      badminton-db: { condition: service_healthy }
+    environment:
+      PGHOST: badminton-db
+      PGUSER: caulong
+      PGDATABASE: caulong
+      PGPASSWORD: ${DB_PASSWORD:?}
+    networks: [internal, coolify]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      - traefik.http.routers.badminton.rule=Host(`${DOMAIN:?}`)
+      - traefik.http.routers.badminton.entrypoints=https
+      - traefik.http.routers.badminton.tls.certresolver=letsencrypt
+      - traefik.http.services.badminton.loadbalancer.server.port=3000
+      - traefik.http.routers.badminton-http.rule=Host(`${DOMAIN:?}`)
+      - traefik.http.routers.badminton-http.entrypoints=http
+      - traefik.http.routers.badminton-http.middlewares=badminton-https
+      - traefik.http.middlewares.badminton-https.redirectscheme.scheme=https
+  badminton-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: caulong
+      POSTGRES_DB: caulong
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes: [db:/var/lib/postgresql/data]
+    networks: [internal]
+    healthcheck:
+      test: pg_isready -U caulong
+      interval: 3s
+      retries: 20
+volumes:
+  db:
+networks:
+  internal:
+  coolify:
+    external: true

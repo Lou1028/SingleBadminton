@@ -131,7 +131,38 @@
     };
   }
 
+  // Bản chạy trên VPS: gọi API cùng tên miền (xem vps/server.js).
+  function apiStore(base) {
+    let notify = () => {};
+    async function call(name, data) {
+      const res = await fetch(`${base}/${name}`, data && {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
+      });
+      const out = await res.json();
+      if (res.status === 401 && name !== "login") notify(null);   // phiên hết hạn
+      if (!res.ok) throw new Error(out?.error || `HTTP ${res.status}`);
+      return out;
+    }
+    return {
+      demo: false,
+      getUser: () => call("me"),
+      onAuthChange(fn) { notify = fn; },
+      onChange(fn) { new EventSource(`${base}/events`).onmessage = fn; },
+      async signIn(email, password) { notify(await call("login", { email, password })); },
+      async signOut() { await call("logout", {}); notify(null); },
+      async load() { return { ...(await call("load")), needsUpgrade: false }; },
+      saveMember: (m) => call("saveMember", m),
+      addMatch: (day, m) => call("addMatch", { ...m, day }),
+      updateMatch: (day, m) => call("updateMatch", { ...m, day }),
+      deleteMatch: (id) => call("deleteMatch", { id }),
+      saveCosts: (day, costs) => call("saveCosts", { ...costs, day }),
+      saveVideo: (day, youtube_id) => call("saveVideo", { day, youtube_id }),
+      deleteVideo: (id) => call("deleteVideo", { id }),
+    };
+  }
+
   App.createStore = function () {
+    if (cfg.API) return apiStore(cfg.API);
     const url = (cfg.SUPABASE_URL || "").trim();
     const key = (cfg.SUPABASE_KEY || "").trim();
     if (!url && !key) return demoStore();

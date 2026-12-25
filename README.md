@@ -55,6 +55,20 @@ Publishable key được phép công khai vì quyền ghi do Row Level Security 
 ### Nâng cấp từ bản cũ
 Chạy lại `supabase/schema.sql`. File này chạy nhiều lần được và không xóa dữ liệu.
 
+## Chạy trên VPS bằng Docker (không cần Supabase)
+
+Thư mục `vps/` có API Node nhỏ kèm Postgres, phục vụ luôn giao diện web. `docker-compose.yml` dùng Traefik có sẵn của Coolify (mạng `coolify`) để cấp HTTPS.
+
+```bash
+# .env: DOMAIN=ten-mien-cua-ban  và  DB_PASSWORD=chuỗi-ngẫu-nhiên
+docker compose up -d --build                                   # chạy hoặc cập nhật
+docker compose exec app node set-password.js ban@example.com   # tạo tài khoản / đổi mật khẩu
+docker compose exec -T app node import.js < export.json        # nhập dữ liệu xuất từ Supabase
+docker compose exec -T badminton-db pg_dump -U caulong caulong > backup.sql   # sao lưu
+```
+
+Playlist YouTube của bản VPS nằm ở `vps/config.js`.
+
 ## Playlist YouTube
 
 - Playlist và video để ở chế độ **Công khai** hoặc **Không công khai (unlisted)**. Video riêng tư sẽ không hiện.
