@@ -11,11 +11,26 @@ Web app ghi điểm, xếp hạng, chia tiền và xem lại video cho nhóm b�
 | Tab | Làm được gì |
 |---|---|
 | **Tổng quan** | Bốn người trên một sân cầu với Elo, thắng thua, phong độ. Bảng xếp hạng cá nhân và đội, bảng đối đầu, biểu đồ Elo, lịch sử trận. Lọc theo tất cả / tháng / buổi và đơn / đôi. Chạm vào một người để mở hồ sơ. |
-| **Nhập điểm** | Chọn người, điểm chạm (11, 15, 21, 31 hoặc số khác), đội thắng, điểm đội thua rồi lưu. Bỏ trống ngày thì tính là hôm nay. Sửa và xóa được trận nhập sai. |
+| **Nhập điểm** | Chọn người, điểm chạm (11, 15, 21, 31 hoặc số khác), đội thắng, điểm đội thua rồi lưu. Bỏ trống ngày thì tính là hôm nay. Sửa và xóa được trận nhập sai. Nhập nhiều trận một lần bằng cách dán chữ hoặc chọn file `.txt`. |
 | **Chi phí** | Tiền sân, tiền cầu, chia đều hoặc theo số trận, sao chép gửi Zalo, xem lại từng ngày. |
 | **Video** | Tự đọc playlist YouTube, buổi mới nhất hiện lớn ở trên kèm kết quả ngày đó. Gắn thêm link theo ngày được. |
 
 Ai có đường link đều xem được. Chỉ người đã đăng nhập mới thêm, sửa, xóa. Máy khác tự cập nhật khi có thay đổi.
+
+### Nhập nhiều trận một lần
+
+Tab **Nhập điểm → Nhập nhiều trận từ chữ hoặc file**. Ngày ghi một dòng riêng, dưới đó mỗi dòng một trận theo đúng thứ tự đã đánh:
+
+```
+23/12/2026
+Khoa 10-12 Lương
+Lương Khoa 21-19 Huy Quân
+
+26/12
+Huy+Quân 21-15 Khoa+Lương
+```
+
+Tên gõ không dấu cũng được, nhưng người chơi phải có sẵn trong danh sách thành viên. Trận đã có (cùng ngày, người và tỉ số) được bỏ qua, nên gửi lại cùng một file không bị trùng.
 
 ## Công nghệ
 
@@ -37,6 +52,7 @@ Sửa `config.js`:
 
 ```js
 window.APP_CONFIG = {
+  DATA_SOURCE: "supabase",
   SUPABASE_URL: "https://xxxx.supabase.co",
   SUPABASE_KEY: "sb_publishable_xxxx",
   YOUTUBE_PLAYLIST: "PLxxxx",
@@ -45,7 +61,7 @@ window.APP_CONFIG = {
 
 Publishable key được phép công khai vì quyền ghi do Row Level Security kiểm soát. **Không bao giờ** đưa `sb_secret_...` hoặc `service_role` key vào repo.
 
-Để trống `SUPABASE_URL` và `SUPABASE_KEY` thì app chạy thử với dữ liệu mẫu, lưu ngay trên máy.
+Đặt `DATA_SOURCE: "demo"` thì app chạy thử với dữ liệu mẫu, lưu ngay trên máy.
 
 ### 3. GitHub Pages
 1. Đưa toàn bộ file lên repo, `index.html` nằm ngoài cùng.
@@ -69,6 +85,18 @@ docker compose exec -T badminton-db pg_dump -U caulong caulong > backup.sql   # 
 
 Playlist YouTube của bản VPS nằm ở `vps/config.js`.
 
+### Hai trang, một database
+
+Trang GitHub Pages và trang VPS cùng đọc và ghi vào nguồn ghi ở `DATA_SOURCE`. Khi nguồn là `"vps"`, `VPS_API` trong `config.js` là địa chỉ API trên VPS, và tên miền GitHub Pages phải có trong `ALLOWED_ORIGINS` (`.env`, cách nhau bằng dấu phẩy).
+
+**Chuyển từ VPS về Supabase:**
+
+1. Tạm ngừng nhập điểm, rồi chạy `docker compose exec -T app node export-supabase.js > supabase-import.sql`.
+2. Dán nội dung file vào Supabase → **SQL Editor** → **Run**. Lệnh này thay toàn bộ dữ liệu cũ trên Supabase bằng dữ liệu của VPS.
+3. Đổi `DATA_SOURCE` thành `"supabase"` ở cả `config.js` (rồi push lên `main`) và `vps/config.js` (rồi chạy `docker compose up -d --build`).
+
+Tài khoản đăng nhập của hai bên là riêng, không được chép theo.
+
 ## Playlist YouTube
 
 - Playlist và video để ở chế độ **Công khai** hoặc **Không công khai (unlisted)**. Video riêng tư sẽ không hiện.
@@ -89,10 +117,10 @@ Mọi thống kê được tính lại từ danh sách trận, không lưu riên
 |---|---|
 | `index.html`, `style.css` | Khung trang và giao diện |
 | `app.js` | Khởi động, chuyển tab, đăng nhập |
-| `store.js` | Đọc và ghi dữ liệu (Supabase hoặc chạy thử) |
+| `store.js` | Đọc và ghi dữ liệu (VPS, Supabase hoặc chạy thử) |
 | `stats.js` | Elo, xếp hạng, đối đầu, chia tiền |
 | `charts.js` | Biểu đồ SVG |
-| `dashboard.js`, `profile.js`, `entry.js`, `money.js`, `videos.js` | Từng màn hình |
+| `dashboard.js`, `profile.js`, `entry.js`, `bulk.js`, `money.js`, `videos.js` | Từng màn hình |
 | `util.js` | Hàm dùng chung |
 | `supabase/schema.sql` | Bảng, ràng buộc, quyền truy cập |
 

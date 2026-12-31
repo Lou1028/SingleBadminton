@@ -235,3 +235,17 @@ dialog::backdrop { background: #06150fb3; }
 }
 .box { grid-template-columns: minmax(0, 1fr); }
 .box .form { display: flex; }
+
+/* Nhập nhiều trận */
+#bulk-open { width: 100%; margin: 8px 0; }
+#bulk-text { width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--card); color: inherit; font: inherit; resize: vertical; }
+#bulk-text:focus-visible { outline: 3px solid var(--cork); outline-offset: 2px; }
+#bulk-file { margin-top: 4px; padding: 10px 12px; }
+#bulk-summary { margin: 12px 0 6px; font-weight: 600; }
+#bulk-preview { margin: 0 0 12px; padding: 0; list-style: none; font-size: .9rem; }
+#bulk-preview li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+#bulk-preview small { display: block; color: var(--muted); }
+#bulk-preview .day { font-weight: 700; }
+#bulk-preview .old { color: var(--muted); }
+#bulk-preview .bad { color: var(--loss); }
+#bulk-save { width: 100%; }

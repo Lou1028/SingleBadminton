@@ -11,6 +11,8 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const files = new Map(fs.readdirSync(PUBLIC).map((f) => ["/" + f, fs.readFileSync(path.join(PUBLIC, f))]));
 files.set("/", files.get("/index.html"));
 
+// Trang ở tên miền khác được gọi API (bản GitHub Pages).
+const ORIGINS = (process.env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
 const COOKIE = "caulong";
 const DAYS = 60;
 const sha = (s) => crypto.createHash("sha256").update(s).digest("hex");
@@ -24,7 +26,7 @@ setInterval(() => { for (const res of listeners) res.write(": ping\n\n"); }, 250
 const attempts = new Map();
 setInterval(() => attempts.clear(), 15 * 60 * 1000);
 
-const tokenOf = (req) =>
+const tokenOf = (req) => /^Bearer (\S+)$/.exec(req.headers.authorization || "")?.[1] ||
   (req.headers.cookie || "").split(/;\s*/).find((c) => c.startsWith(COOKIE + "="))?.slice(COOKIE.length + 1) || "";
 async function userOf(req) {
   const token = tokenOf(req);
@@ -95,6 +97,14 @@ function json(res, status, data, headers) {
 }
 
 async function api(req, res, name) {
+  const { origin } = req.headers, remote = ORIGINS.includes(origin);
+  res.setHeader("Vary", "Origin");
+  if (remote) res.setHeader("Access-Control-Allow-Origin", origin);
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, remote ? { "Access-Control-Allow-Methods": "GET, POST",
+      "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "86400" } : {});
+    return res.end();
+  }
   if (req.method === "GET") {
     if (name === "load") return json(res, 200, await reads.load());
     if (name === "me") return json(res, 200, await userOf(req));
@@ -122,6 +132,7 @@ async function api(req, res, name) {
     const token = crypto.randomBytes(32).toString("base64url");
     await db.query("delete from logins where expires_at < now()");
     await db.query("insert into logins values ($1, $2, now() + make_interval(days => $3))", [sha(token), email, DAYS]);
+    if (remote) return json(res, 200, { email, token });   // trình duyệt không gửi cookie khác trang
     return json(res, 200, { email }, { "Set-Cookie": cookie(token, DAYS * 86400) });
   }
   if (name === "logout") {

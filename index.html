@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Saira+Condensed:wght@600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header class="top">
@@ -83,6 +83,8 @@
         </div>
         <input id="entry-day" type="date" aria-label="Ngày thi đấu, bỏ trống là hôm nay">
       </div>
+
+      <button id="bulk-open" type="button">Nhập nhiều trận từ chữ hoặc file</button>
 
       <div class="teams">
         <div class="side a"><h2>Đội A</h2><div id="team-a" class="slots"></div>
@@ -178,6 +180,17 @@
     </div>
   </dialog>
 
+  <dialog id="bulk" class="sheet" aria-labelledby="bulk-title">
+    <div>
+      <div class="head"><h2 id="bulk-title">Nhập nhiều trận</h2><button type="button" class="close" data-close aria-label="Đóng">×</button></div>
+      <textarea id="bulk-text" rows="8" spellcheck="false" aria-label="Danh sách trận" placeholder="23/12/2026&#10;Khoa 10-12 Lương&#10;Lương Khoa 21-19 Huy Quân"></textarea>
+      <p class="note">Mỗi dòng một trận, ngày ghi một dòng riêng ở trên. Không ghi ngày thì lấy ngày đang chọn ở tab Nhập điểm.</p>
+      <label class="note">Hoặc chọn file .txt <input id="bulk-file" type="file" accept=".txt,text/plain"></label>
+      <p id="bulk-summary" role="status"></p>
+      <ul id="bulk-preview"></ul>
+      <button id="bulk-save" type="button" class="primary">Lưu</button>
+    </div>
+  </dialog>
   <dialog id="login">
     <form id="login-form">
       <h2>Đăng nhập</h2>
@@ -191,16 +204,17 @@
   <div id="toast" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=3"></script>
+  <script src="config.js?v=4"></script>
   <script src="util.js?v=2"></script>
-  <script src="store.js?v=3"></script>
+  <script src="store.js?v=4"></script>
   <script src="stats.js?v=2"></script>
   <script src="charts.js?v=2"></script>
   <script src="dashboard.js?v=2"></script>
   <script src="profile.js?v=2"></script>
-  <script src="entry.js?v=2"></script>
+  <script src="bulk.js?v=1"></script>
+  <script src="entry.js?v=3"></script>
   <script src="money.js?v=2"></script>
   <script src="videos.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

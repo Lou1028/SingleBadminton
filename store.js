@@ -1,4 +1,4 @@
-// Lớp dữ liệu: Supabase thật, hoặc localStorage khi chạy thử.
+// Lớp dữ liệu: API trên VPS, Supabase, hoặc localStorage khi chạy thử. Chọn bằng DATA_SOURCE trong config.js.
 (function (App) {
   const cfg = window.APP_CONFIG || {};
   const COST_COLS = "shuttle_count,shuttle_price,court_fee,split_mode,skipped,extra";
@@ -131,13 +131,17 @@
     };
   }
 
-  // Bản chạy trên VPS: gọi API cùng tên miền (xem vps/server.js).
+  // API trên VPS (xem vps/server.js). Cùng tên miền thì đăng nhập bằng cookie;
+  // từ GitHub Pages trình duyệt chặn cookie khác trang, nên dùng mã phiên gửi kèm mỗi lần gọi.
   function apiStore(base) {
-    let notify = () => {};
+    const TOKEN = "caulong-token";
+    let notify = () => {}, token = App.local.get(TOKEN) || "";
+    const setToken = (value) => { token = value; App.local.set(TOKEN, value); };
     async function call(name, data) {
-      const res = await fetch(`${base}/${name}`, data && {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
-      });
+      const auth = token ? { Authorization: "Bearer " + token } : {};
+      const res = await fetch(`${base}/${name}`, data
+        ? { method: "POST", headers: { "Content-Type": "application/json", ...auth }, body: JSON.stringify(data) }
+        : { headers: auth });
       const out = await res.json();
       if (res.status === 401 && name !== "login") notify(null);   // phiên hết hạn
       if (!res.ok) throw new Error(out?.error || `HTTP ${res.status}`);
@@ -148,8 +152,12 @@
       getUser: () => call("me"),
       onAuthChange(fn) { notify = fn; },
       onChange(fn) { new EventSource(`${base}/events`).onmessage = fn; },
-      async signIn(email, password) { notify(await call("login", { email, password })); },
-      async signOut() { await call("logout", {}); notify(null); },
+      async signIn(email, password) {
+        const { token: value, ...user } = await call("login", { email, password });
+        setToken(value || "");
+        notify(user);
+      },
+      async signOut() { await call("logout", {}); setToken(""); notify(null); },
       async load() { return { ...(await call("load")), needsUpgrade: false }; },
       saveMember: (m) => call("saveMember", m),
       addMatch: (day, m) => call("addMatch", { ...m, day }),
@@ -162,7 +170,12 @@
   }
 
   App.createStore = function () {
-    if (cfg.API) return apiStore(cfg.API);
+    if (cfg.DATA_SOURCE === "demo") return demoStore();
+    if (cfg.DATA_SOURCE === "vps") {
+      if (!cfg.VPS_API) throw new Error("config.js thiếu VPS_API.");
+      return apiStore(cfg.VPS_API);
+    }
+    if (cfg.DATA_SOURCE && cfg.DATA_SOURCE !== "supabase") throw new Error('DATA_SOURCE trong config.js phải là "vps", "supabase" hoặc "demo".');
     const url = (cfg.SUPABASE_URL || "").trim();
     const key = (cfg.SUPABASE_KEY || "").trim();
     if (!url && !key) return demoStore();

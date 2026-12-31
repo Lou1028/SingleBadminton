@@ -73,7 +73,7 @@
       return;
     }
     $("demo-note").hidden = !App.store.demo;
-    for (const t of [App.dashboard, App.profile, App.entry, App.moneyTab, App.videos]) t.init();
+    for (const t of [App.dashboard, App.profile, App.entry, App.bulk, App.moneyTab, App.videos]) t.init();
     bindLogin();
     window.addEventListener("hashchange", openTab);
     $("retry").onclick = App.refresh;

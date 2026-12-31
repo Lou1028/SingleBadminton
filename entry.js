@@ -179,6 +179,7 @@
       $("entry-day").max = App.today();
       if (!s.dayPicked && !s.editing && $("entry-day").value !== App.today()) $("entry-day").value = App.today();
       render();
+      if ($("bulk").open) App.bulk.render();
     },
   };
 })(window.App);

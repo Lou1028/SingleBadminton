@@ -10,6 +10,7 @@ services:
       PGUSER: caulong
       PGDATABASE: caulong
       PGPASSWORD: ${DB_PASSWORD:?}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://lou1028.github.io}
     networks: [internal, coolify]
     labels:
       - traefik.enable=true
